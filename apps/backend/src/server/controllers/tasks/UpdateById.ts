@@ -3,6 +3,7 @@ import { validation } from '../../shared/middleware/validation';
 import * as yup from 'yup';
 import { StatusCodes } from 'http-status-codes';
 import { Request, Response } from 'express';
+import { Priority } from '@prisma/client';
 
 export interface UpdateTaskBody {
   title?: string;
@@ -61,7 +62,7 @@ export const UpdateById = async (
     if (description !== undefined)
       updateData.description = description?.trim() || null;
     if (completed !== undefined) updateData.completed = completed;
-    if (priority !== undefined) updateData.priority = priority;
+    if (priority !== undefined) updateData.priority = priority as Priority;
 
     const updatedTask = await prisma.task.update({
       where: { id },

@@ -4,11 +4,13 @@ import { validation } from '../../shared/middleware/validation';
 import * as yup from 'yup';
 import { StatusCodes } from 'http-status-codes';
 import { Request, Response } from 'express';
+import { Priority } from '@prisma/client';
 
 export interface CreateTaskBody {
   title: string;
   description?: string;
   priority?: 'low' | 'medium' | 'high';
+  userId?: string;
 }
 
 export const CreateValidation = validation((getSchema) => ({
@@ -21,6 +23,7 @@ export const CreateValidation = validation((getSchema) => ({
         .optional()
         .oneOf(['low', 'medium', 'high'], 'Prioridade inválida')
         .default('medium'),
+      userId: yup.string().optional(),
     }),
   ),
 }));
@@ -30,7 +33,7 @@ export const Create = async (
   res: Response,
 ) => {
   try {
-    const { title, description, priority } = req.body;
+    const { title, description, priority, userId } = req.body;
 
     // Validação básica
     if (!title || title.trim() === '') {
@@ -45,12 +48,19 @@ export const Create = async (
       });
     }
 
+    // Usar userId fornecido ou um ID padrão
+    const finalUserId = userId || 'default-user';
+
+    // Converter priority string para enum Priority do Prisma
+    const finalPriority = (priority || 'medium') as Priority;
+
     // Criar a nova tarefa no banco de dados
     const newTask = await prisma.task.create({
       data: {
         title: title.trim(),
         description: description?.trim() || null,
-        priority: priority || 'medium',
+        priority: finalPriority,
+        userId: finalUserId,
       },
     });
 
