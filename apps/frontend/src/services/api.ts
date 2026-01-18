@@ -12,7 +12,10 @@ const api = axios.create({
 export const taskAPI = {
   // Buscar todas as tasks
   getTasks: async (): Promise<Task[]> => {
-    const response = await api.get<{ data: Task[]; meta: any }>('/tasks');
+    const response = await api.get<{
+      data: Task[];
+      meta: Record<string, unknown>;
+    }>('/tasks');
     return response.data.data; // Acessa o array dentro de 'data'
   },
 
